@@ -10,7 +10,16 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - run: npm install
-      - run: cp node_modules/three/build/three.module.js www/
+      - run: |
+          if [ -f www ]; then mv www page.tmp; fi
+          mkdir -p www
+          if [ ! -f www/index.html ]; then
+            for f in index.html voxel_strike_3d.html page.tmp; do
+              if [ -s "$f" ]; then cp "$f" www/index.html; break; fi
+            done
+          fi
+          test -s www/index.html
+          cp node_modules/three/build/three.module.js www/
       - run: sed -i 's#https://unpkg.com/three@0.160.0/build/three.module.js#./three.module.js#' www/index.html
       - run: npx cap add android
       - run: sed -i 's#<activity#<activity android:screenOrientation="sensorLandscape"#' android/app/src/main/AndroidManifest.xml
